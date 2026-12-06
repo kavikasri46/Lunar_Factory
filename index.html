@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LUNAR FACTORY | G0191 Space Simulation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Telemetry HUD (Visible during PLAYING / PAUSED) -->
+    <header id="hud-top" class="hud-top hidden" aria-label="Mission Telemetry">
+      <div class="hud-group hud-sector">
+        <span class="badge-id">G0191</span>
+        <div class="sector-info">
+          <span id="hud-level-label" class="sector-title">LEVEL 1: TRAINING</span>
+          <span id="hud-sector-name" class="sector-sub">TRANQUILLITY TRAINING BASIN</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-quota">
+        <div class="quota-header">
+          <span class="telemetry-label">SECTOR EXTRACTION QUOTA</span>
+          <span id="hud-quota-text" class="quota-numbers">0 / 150 UNITS</span>
+        </div>
+        <div class="quota-track">
+          <div id="hud-quota-fill" class="quota-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-metrics">
+        <div class="metric-box">
+          <span class="telemetry-label">MISSION TIMER</span>
+          <span id="hud-timer" class="metric-value metric-timer">&infin; TRAINING</span>
+        </div>
+        <div class="metric-box">
+          <span class="telemetry-label">SCORE</span>
+          <span id="hud-score" class="metric-value metric-score">0000</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-controls">
+        <button id="btn-hud-sound" class="btn-icon" title="Toggle Audio (M)" aria-label="Toggle Audio">
+          <span class="sound-icon" id="hud-sound-icon">SFX ON</span>
+        </button>
+        <button id="btn-hud-pause" class="btn-icon" title="Pause Mission (Space)" aria-label="Pause Mission">
+          PAUSE
+        </button>
+        <button id="btn-hud-restart" class="btn-icon btn-warn" title="Restart Level (R)" aria-label="Restart Level">
+          RESTART
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Playfield Stage -->
+    <main class="stage-container">
+      <div id="canvas-wrapper" class="canvas-wrapper">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- Non-blocking Level 1 Onboarding Prompt Banner (Top-Center inside arena edge) -->
+        <div id="tutorial-banner" class="tutorial-banner hidden" role="status">
+          <span class="tutorial-pill">DIRECTIVE</span>
+          <span id="tutorial-text">Select Rover 1 (or click &amp; drag) and assign it to a Regolith node.</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Fleet Dock (Visible during PLAYING / PAUSED) -->
+    <footer id="hud-bottom" class="hud-bottom hidden" aria-label="Autonomous Fleet Status">
+      <div class="fleet-summary">
+        <span class="telemetry-label">ACTIVE FLEET</span>
+        <span id="hud-fleet-count" class="fleet-count">2 ROVERS ONLINE</span>
+      </div>
+      <div id="fleet-cards" class="fleet-cards"></div>
+      <div class="fleet-hotkeys">
+        <span><kbd>1-3</kbd> Select</span>
+        <span><kbd>Click/Drag</kbd> Route</span>
+        <span><kbd>C</kbd> Charge</span>
+        <span><kbd>Space</kbd> Pause</span>
+        <span><kbd>R</kbd> Restart</span>
+      </div>
+    </footer>
+
+    <!-- ================= OVERLAYS ================= -->
+
+    <!-- MAIN MENU -->
+    <section id="overlay-menu" class="overlay overlay-menu" aria-label="Main Menu">
+      <div class="menu-panel">
+        <div class="menu-badge-row">
+          <span class="badge-id">G0191 | SPACE SIMULATION</span>
+          <span class="badge-status">LUNAR EXTRACTION COMMAND</span>
+        </div>
+        <h1 class="game-title">LUNAR FACTORY</h1>
+        <p class="game-subtitle">
+          Direct autonomous mining rovers across sunlit lunar craters. Balance ore extraction,
+          solar battery cycles, electrostatic dust purges, and patrol hazards to meet sector quotas.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btn-start-mission" class="btn-primary btn-lg">
+            START MISSION
+          </button>
+          <button id="btn-level-select" class="btn-secondary">
+            LEVEL SELECT
+          </button>
+          <div class="menu-secondary-row">
+            <button id="btn-how-to-play" class="btn-ghost">
+              HOW TO PLAY
+            </button>
+            <button id="btn-menu-sound" class="btn-ghost">
+              AUDIO: <span id="menu-sound-state">ON</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-footer-stats">
+          <div class="stat-chip">
+            <span class="stat-label">LEVEL 1 BEST</span>
+            <span id="menu-best-1" class="stat-val">--</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">LEVEL 2 BEST</span>
+            <span id="menu-best-2" class="stat-val">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT MODAL -->
+    <section id="overlay-levels" class="overlay hidden" aria-label="Level Select">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <span class="badge-id">SECTOR NAVIGATION</span>
+            <h2>SELECT OPERATION SECTOR</h2>
+          </div>
+          <button id="btn-levels-back" class="btn-ghost">BACK</button>
+        </div>
+
+        <div class="level-grid">
+          <article class="level-card" id="card-level-1">
+            <div class="level-card-top">
+              <span class="level-num">SECTOR 01</span>
+              <span class="level-diff diff-easy">TRAINING</span>
+            </div>
+            <h3>Tranquillity Training Basin</h3>
+            <p>
+              Unobstructed crater floor. Learn rover routing, mineral extraction, and solar pad maintenance with no timer pressure.
+            </p>
+            <ul class="level-specs">
+              <li><strong>Fleet:</strong> 2 Mining Rovers</li>
+              <li><strong>Deposits:</strong> 2 Regolith, 1 Ilmenite</li>
+              <li><strong>Hazards:</strong> None &bull; Timer: &infin;</li>
+              <li><strong>Quota:</strong> 150 Units</li>
+            </ul>
+            <div class="level-card-footer">
+              <div class="level-record">
+                <span id="l1-stars" class="stars-display">&#9734;&#9734;&#9734;</span>
+                <span id="l1-best" class="best-score">Best: --</span>
+              </div>
+              <button id="btn-play-l1" class="btn-primary">DEPLOY</button>
+            </div>
+          </article>
+
+          <article class="level-card" id="card-level-2">
+            <div class="level-card-top">
+              <span class="level-num">SECTOR 02</span>
+              <span class="level-diff diff-med">ESCALATION</span>
+            </div>
+            <h3>Shackleton Patrol Sector</h3>
+            <p>
+              Split mineral fields guarded by sweeping patrol drones. Balance safe Regolith runs with risky Helium-3 veins before time expires.
+            </p>
+            <ul class="level-specs">
+              <li><strong>Fleet:</strong> 3 Mining Rovers</li>
+              <li><strong>Deposits:</strong> Regolith, Ilmenite, Helium-3</li>
+              <li><strong>Hazards:</strong> 2 Patrol Blockers &bull; Timer: 90s</li>
+              <li><strong>Quota:</strong> 250 Units</li>
+            </ul>
+            <div class="level-card-footer">
+              <div class="level-record">
+                <span id="l2-stars" class="stars-display">&#9734;&#9734;&#9734;</span>
+                <span id="l2-best" class="best-score">Best: --</span>
+              </div>
+              <button id="btn-play-l2" class="btn-primary">DEPLOY</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY MODAL -->
+    <section id="overlay-howto" class="overlay hidden" aria-label="How To Play">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <span class="badge-id">MISSION BRIEFING</span>
+            <h2>HOW TO PLAY</h2>
+          </div>
+          <button id="btn-howto-close" class="btn-ghost">CLOSE</button>
+        </div>
+
+        <div class="howto-steps">
+          <div class="howto-step">
+            <div class="step-num">01</div>
+            <h4>ASSIGN &amp; ROUTE ROVERS</h4>
+            <p>
+              <strong>Click &amp; drag</strong> from any Rover to a Mineral Vein, or click a Rover (or press <kbd>1</kbd>-<kbd>3</kbd>) then click a destination. Rovers automatically mine, haul back to the Refinery Hub, and repeat.
+            </p>
+          </div>
+          <div class="howto-step">
+            <div class="step-num">02</div>
+            <h4>BATTERY &amp; DUST MAINTENANCE</h4>
+            <p>
+              Driving and drilling drain <strong>Battery</strong> and build up <strong>Lunar Dust</strong>. Route rovers to a golden <strong>Solar Charging Pad</strong> (or press <kbd>C</kbd>) to rapidly recharge and purge dust before stalling.
+            </p>
+          </div>
+          <div class="howto-step">
+            <div class="step-num">03</div>
+            <h4>MINERALS &amp; PATROL HAZARDS</h4>
+            <p>
+              <strong>Regolith</strong> (10u, fast), <strong>Ilmenite</strong> (15u, medium), and <strong>Helium-3</strong> (25u, high value). In Sector 2, avoid sweeping <strong>Patrol Blockers</strong>—impacts stun rovers and spill cargo!
+            </p>
+          </div>
+        </div>
+
+        <div class="howto-footer">
+          <button id="btn-howto-deploy" class="btn-primary">UNDERSTOOD &mdash; READY</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section id="overlay-pause" class="overlay hidden" aria-label="Mission Paused">
+      <div class="modal-card modal-compact">
+        <span class="badge-id">SIMULATION SUSPENDED</span>
+        <h2>MISSION PAUSED</h2>
+        <p class="modal-sub">All autonomous rover telemetry is on hold.</p>
+        <div class="modal-stack-actions">
+          <button id="btn-pause-resume" class="btn-primary">RESUME MISSION</button>
+          <button id="btn-pause-restart" class="btn-secondary">RESTART SECTOR</button>
+          <button id="btn-pause-howto" class="btn-ghost">HOW TO PLAY</button>
+          <button id="btn-pause-menu" class="btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <section id="overlay-complete" class="overlay hidden" aria-label="Sector Complete">
+      <div class="modal-card modal-compact">
+        <span class="badge-id badge-success">QUOTA ACHIEVED</span>
+        <h2 id="complete-title">SECTOR 01 COMPLETE</h2>
+        <div id="complete-stars" class="stars-large">&#9733;&#9733;&#9733;</div>
+
+        <div class="summary-table">
+          <div class="summary-row">
+            <span>Resources Refined</span>
+            <strong id="complete-units">150 / 150 Units</strong>
+          </div>
+          <div class="summary-row">
+            <span>Ore Breakdown</span>
+            <strong id="complete-breakdown">Regolith &amp; Ilmenite</strong>
+          </div>
+          <div class="summary-row">
+            <span>Efficiency Multiplier</span>
+            <strong id="complete-efficiency">1.25x</strong>
+          </div>
+          <div class="summary-row">
+            <span>Time Bonus</span>
+            <strong id="complete-timebonus">+0 pts</strong>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total Sector Score</span>
+            <strong id="complete-score">2,450</strong>
+          </div>
+        </div>
+
+        <div class="modal-stack-actions">
+          <button id="btn-complete-next" class="btn-primary">NEXT SECTOR: SHACKLETON</button>
+          <button id="btn-complete-replay" class="btn-secondary">REPLAY SECTOR</button>
+          <button id="btn-complete-menu" class="btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER OVERLAY -->
+    <section id="overlay-gameover" class="overlay hidden" aria-label="Mission Failed">
+      <div class="modal-card modal-compact">
+        <span class="badge-id badge-danger">MISSION FAILED</span>
+        <h2>EXTRACTION HALTED</h2>
+        <p id="gameover-reason" class="modal-sub">Mission timer expired before sector quota was achieved.</p>
+
+        <div class="summary-table">
+          <div class="summary-row">
+            <span>Quota Progress</span>
+            <strong id="gameover-quota">180 / 250 Units</strong>
+          </div>
+          <div class="summary-row">
+            <span>Sector Score</span>
+            <strong id="gameover-score">1,840</strong>
+          </div>
+        </div>
+
+        <div class="modal-stack-actions">
+          <button id="btn-gameover-retry" class="btn-primary">RETRY SECTOR</button>
+          <button id="btn-gameover-menu" class="btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL VICTORY OVERLAY -->
+    <section id="overlay-victory" class="overlay hidden" aria-label="Campaign Victory">
+      <div class="modal-card modal-compact">
+        <span class="badge-id badge-success">CAMPAIGN COMPLETE</span>
+        <h2>LUNAR OPERATIONS MASTERED</h2>
+        <div id="victory-stars" class="stars-large">&#9733;&#9733;&#9733;</div>
+        <p class="modal-sub">
+          Both Tranquillity Training Basin and Shackleton Patrol Sector quotas have been fulfilled!
+        </p>
+
+        <div class="summary-table">
+          <div class="summary-row">
+            <span>Sector 2 Refined</span>
+            <strong id="victory-units">250 / 250 Units</strong>
+          </div>
+          <div class="summary-row">
+            <span>Time Remaining</span>
+            <strong id="victory-time">00:24</strong>
+          </div>
+          <div class="summary-row">
+            <span>Collisions Avoided Bonus</span>
+            <strong id="victory-efficiency">1.35x</strong>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Sector 2 Score</span>
+            <strong id="victory-score">6,820</strong>
+          </div>
+          <div class="summary-row">
+            <span>Combined Campaign Best</span>
+            <strong id="victory-campaign">9,270</strong>
+          </div>
+        </div>
+
+        <div class="modal-stack-actions">
+          <button id="btn-victory-replay" class="btn-primary">REPLAY SECTOR 02</button>
+          <button id="btn-victory-menu" class="btn-secondary">RETURN TO COMMAND</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
