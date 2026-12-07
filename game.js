@@ -431,6 +431,18 @@
     }
 
     onKeyDown(e) {
+      if (e.code === 'Escape') {
+        if (this.state === GAME_STATES.HOW_TO_PLAY) {
+          this.sound.playClick();
+          this.showOverlay(this.previousOverlayReturn);
+        } else if (this.state === GAME_STATES.LEVEL_SELECT) {
+          this.sound.playClick();
+          this.showOverlay(GAME_STATES.MENU);
+        } else if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED) {
+          this.togglePause();
+        }
+        return;
+      }
       if (e.code === 'Space') {
         if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED) {
           e.preventDefault();
