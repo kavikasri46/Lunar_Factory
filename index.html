@@ -78,7 +78,7 @@
       </div>
       <div id="fleet-cards" class="fleet-cards"></div>
       <div class="fleet-hotkeys">
-        <span><kbd>1-3</kbd> Select</span>
+        <span><kbd>1-4</kbd> Select</span>
         <span><kbd>Click/Drag</kbd> Route</span>
         <span><kbd>C</kbd> Charge</span>
         <span><kbd>Space</kbd> Pause</span>
@@ -120,12 +120,12 @@
 
         <div class="menu-footer-stats">
           <div class="stat-chip">
-            <span class="stat-label">LEVEL 1 BEST</span>
-            <span id="menu-best-1" class="stat-val">--</span>
+            <span class="stat-label">SECTORS CLEARED</span>
+            <span id="menu-sectors-cleared" class="stat-val">0 / 5</span>
           </div>
           <div class="stat-chip">
-            <span class="stat-label">LEVEL 2 BEST</span>
-            <span id="menu-best-2" class="stat-val">--</span>
+            <span class="stat-label">CAMPAIGN BEST</span>
+            <span id="menu-campaign-best" class="stat-val">--</span>
           </div>
         </div>
       </div>
@@ -133,64 +133,16 @@
 
     <!-- LEVEL SELECT MODAL -->
     <section id="overlay-levels" class="overlay hidden" aria-label="Level Select">
-      <div class="modal-card modal-wide">
+      <div class="modal-card modal-wide modal-levels">
         <div class="modal-header">
           <div>
             <span class="badge-id">SECTOR NAVIGATION</span>
-            <h2>SELECT OPERATION SECTOR</h2>
+            <h2>SELECT OPERATION SECTOR (5 SECTORS)</h2>
           </div>
           <button id="btn-levels-back" class="btn-ghost">BACK</button>
         </div>
 
-        <div class="level-grid">
-          <article class="level-card" id="card-level-1">
-            <div class="level-card-top">
-              <span class="level-num">SECTOR 01</span>
-              <span class="level-diff diff-easy">TRAINING</span>
-            </div>
-            <h3>Tranquillity Training Basin</h3>
-            <p>
-              Unobstructed crater floor. Learn rover routing, mineral extraction, and solar pad maintenance with no timer pressure.
-            </p>
-            <ul class="level-specs">
-              <li><strong>Fleet:</strong> 2 Mining Rovers</li>
-              <li><strong>Deposits:</strong> 2 Regolith, 1 Ilmenite</li>
-              <li><strong>Hazards:</strong> None &bull; Timer: &infin;</li>
-              <li><strong>Quota:</strong> 150 Units</li>
-            </ul>
-            <div class="level-card-footer">
-              <div class="level-record">
-                <span id="l1-stars" class="stars-display">&#9734;&#9734;&#9734;</span>
-                <span id="l1-best" class="best-score">Best: --</span>
-              </div>
-              <button id="btn-play-l1" class="btn-primary">DEPLOY</button>
-            </div>
-          </article>
-
-          <article class="level-card" id="card-level-2">
-            <div class="level-card-top">
-              <span class="level-num">SECTOR 02</span>
-              <span class="level-diff diff-med">ESCALATION</span>
-            </div>
-            <h3>Shackleton Patrol Sector</h3>
-            <p>
-              Split mineral fields guarded by sweeping patrol drones. Balance safe Regolith runs with risky Helium-3 veins before time expires.
-            </p>
-            <ul class="level-specs">
-              <li><strong>Fleet:</strong> 3 Mining Rovers</li>
-              <li><strong>Deposits:</strong> Regolith, Ilmenite, Helium-3</li>
-              <li><strong>Hazards:</strong> 2 Patrol Blockers &bull; Timer: 90s</li>
-              <li><strong>Quota:</strong> 250 Units</li>
-            </ul>
-            <div class="level-card-footer">
-              <div class="level-record">
-                <span id="l2-stars" class="stars-display">&#9734;&#9734;&#9734;</span>
-                <span id="l2-best" class="best-score">Best: --</span>
-              </div>
-              <button id="btn-play-l2" class="btn-primary">DEPLOY</button>
-            </div>
-          </article>
-        </div>
+        <div id="level-grid" class="level-grid"></div>
       </div>
     </section>
 
@@ -210,7 +162,7 @@
             <div class="step-num">01</div>
             <h4>ASSIGN &amp; ROUTE ROVERS</h4>
             <p>
-              <strong>Click &amp; drag</strong> from any Rover to a Mineral Vein, or click a Rover (or press <kbd>1</kbd>-<kbd>3</kbd>) then click a destination. Rovers automatically mine, haul back to the Refinery Hub, and repeat.
+              <strong>Click &amp; drag</strong> from any Rover to a Mineral Vein, or click a Rover (or press <kbd>1</kbd>-<kbd>4</kbd>) then click a destination. Rovers automatically mine, haul back to the Refinery Hub, and repeat.
             </p>
           </div>
           <div class="howto-step">
@@ -324,13 +276,13 @@
         <h2>LUNAR OPERATIONS MASTERED</h2>
         <div id="victory-stars" class="stars-large">&#9733;&#9733;&#9733;</div>
         <p class="modal-sub">
-          Both Tranquillity Training Basin and Shackleton Patrol Sector quotas have been fulfilled!
+          All 5 lunar operation sectors from Tranquillity Basin to Copernicus Core have been fulfilled!
         </p>
 
         <div class="summary-table">
           <div class="summary-row">
-            <span>Sector 2 Refined</span>
-            <strong id="victory-units">250 / 250 Units</strong>
+            <span>Final Sector Refined</span>
+            <strong id="victory-units">500 / 500 Units</strong>
           </div>
           <div class="summary-row">
             <span>Time Remaining</span>
@@ -338,24 +290,24 @@
           </div>
           <div class="summary-row">
             <span>Collisions Avoided Bonus</span>
-            <strong id="victory-efficiency">1.35x</strong>
+            <strong id="victory-efficiency">1.25x</strong>
           </div>
           <div class="summary-row">
             <span>Hauls / Solar Charges</span>
             <strong id="victory-trips">0 hauls / 0 charges</strong>
           </div>
           <div class="summary-row summary-total">
-            <span>Sector 2 Score</span>
+            <span>Sector 5 Score</span>
             <strong id="victory-score">6,820</strong>
           </div>
           <div class="summary-row">
-            <span>Combined Campaign Best</span>
-            <strong id="victory-campaign">9,270</strong>
+            <span>Combined 5-Sector Best</span>
+            <strong id="victory-campaign">18,400</strong>
           </div>
         </div>
 
         <div class="modal-stack-actions">
-          <button id="btn-victory-replay" class="btn-primary">REPLAY SECTOR 02</button>
+          <button id="btn-victory-replay" class="btn-primary">REPLAY SECTOR 05</button>
           <button id="btn-victory-menu" class="btn-secondary">RETURN TO COMMAND</button>
         </div>
       </div>

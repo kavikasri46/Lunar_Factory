@@ -144,10 +144,11 @@
             continue;
           }
           const d = dist(r.x, r.y, node.x, node.y);
+          const dustMult = g.dustMultiplier || 1;
           if (d > node.radius + 14) {
             this.steerRoverToward(r, node.x, node.y, r.speed * dustFactor, dt);
             r.battery = Math.max(0, r.battery - 3.1 * dt);
-            r.dust = Math.min(100, r.dust + 2.3 * dt);
+            r.dust = Math.min(100, r.dust + 2.3 * dustMult * dt);
           } else {
             r.state = ROVER_STATES.MINING;
             r.mineTimer = 0;
@@ -165,7 +166,7 @@
           r.drillAngle += dt * 18;
           r.mineTimer += dt * (0.72 + 0.28 * dustFactor);
           r.battery = Math.max(0, r.battery - 4.0 * dt);
-          r.dust = Math.min(100, r.dust + 4.4 * dt);
+          r.dust = Math.min(100, r.dust + 4.4 * (g.dustMultiplier || 1) * dt);
 
           const targetUnits = node.mineral.unitsPerLoad;
           r.cargo = Math.min(targetUnits, (r.mineTimer / r.mineDuration) * targetUnits);
@@ -196,7 +197,7 @@
           if (d > g.hub.radius + 14) {
             this.steerRoverToward(r, g.hub.x, g.hub.y, r.speed * dustFactor * 0.94, dt);
             r.battery = Math.max(0, r.battery - 3.2 * dt);
-            r.dust = Math.min(100, r.dust + 2.3 * dt);
+            r.dust = Math.min(100, r.dust + 2.3 * (g.dustMultiplier || 1) * dt);
           } else {
             this.deliverCargo(r);
           }

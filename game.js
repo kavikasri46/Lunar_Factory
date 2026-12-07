@@ -7,6 +7,7 @@
   const {
     WORLD_W,
     WORLD_H,
+    TOTAL_LEVELS,
     STORAGE_KEY,
     PALETTE,
     MINERAL_TYPES,
@@ -87,7 +88,13 @@
       // Main Menu
       document.getElementById('btn-start-mission').addEventListener('click', () => {
         this.sound.playClick();
-        const startLvl = this.save.level2Unlocked && !this.save.stars[2] ? 2 : 1;
+        let startLvl = 1;
+        for (let i = 1; i <= TOTAL_LEVELS; i++) {
+          if (i <= this.save.unlockedLevel && (this.save.stars[i] || 0) === 0) {
+            startLvl = i;
+            break;
+          }
+        }
         this.startMission(startLvl);
       });
 
@@ -111,17 +118,6 @@
       document.getElementById('btn-levels-back').addEventListener('click', () => {
         this.sound.playClick();
         this.showOverlay(GAME_STATES.MENU);
-      });
-
-      document.getElementById('btn-play-l1').addEventListener('click', () => {
-        this.sound.playClick();
-        this.startMission(1);
-      });
-
-      document.getElementById('btn-play-l2').addEventListener('click', () => {
-        if (!this.save.level2Unlocked) return;
-        this.sound.playClick();
-        this.startMission(2);
       });
 
       // How to Play
@@ -159,7 +155,8 @@
       // Level Complete
       document.getElementById('btn-complete-next').addEventListener('click', () => {
         this.sound.playClick();
-        this.startMission(2);
+        const nextId = Math.min(TOTAL_LEVELS, this.currentLevelId + 1);
+        this.startMission(nextId);
       });
       document.getElementById('btn-complete-replay').addEventListener('click', () => {
         this.sound.playClick();
@@ -183,7 +180,7 @@
       // Victory
       document.getElementById('btn-victory-replay').addEventListener('click', () => {
         this.sound.playClick();
-        this.startMission(2);
+        this.startMission(TOTAL_LEVELS);
       });
       document.getElementById('btn-victory-menu').addEventListener('click', () => {
         this.sound.playClick();
@@ -209,7 +206,11 @@
     }
 
     syncMenuStats() {
-      this.ui.syncMenuStats(this.save);
+      this.ui.syncMenuStats(this.save, LEVELS, (levelId) => {
+        if (levelId > this.save.unlockedLevel) return;
+        this.sound.playClick();
+        this.startMission(levelId);
+      });
     }
 
     toggleSound() {
@@ -256,6 +257,7 @@
       const cfg = LEVELS[levelId];
       this.currentLevelId = levelId;
       this.quota = cfg.quota;
+      this.dustMultiplier = cfg.dustMultiplier || 1.0;
       this.extractedUnits = 0;
       this.score = 0;
       this.timeRemaining = cfg.timeLimit;
@@ -621,8 +623,8 @@
         return;
       }
 
-      // Level 2 fleet total battery failure condition
-      if (this.currentLevelId === 2) {
+      // Fleet total battery failure condition on timed sectors (Levels 2-5)
+      if (this.currentLevelId >= 2) {
         const allDead = this.rovers.every((r) => r.battery <= 0 && r.state !== ROVER_STATES.CHARGING);
         if (allDead) {
           this.triggerGameOver('Fleet Disabled: All autonomous rovers depleted battery power simultaneously.');
@@ -655,11 +657,13 @@
       let stars = 1;
       if (this.currentLevelId === 1) {
         stars = this.deliveriesByType.ILMENITE > 0 ? 3 : 2;
-        this.save.level1Complete = true;
-        this.save.level2Unlocked = true;
       } else {
         if (this.timeRemaining >= 22 && this.collisions === 0) stars = 3;
         else if (this.timeRemaining >= 10 || this.collisions <= 1) stars = 2;
+      }
+
+      if (this.currentLevelId < TOTAL_LEVELS) {
+        this.save.unlockedLevel = Math.max(this.save.unlockedLevel, this.currentLevelId + 1);
       }
 
       if (finalScore > this.save.bestScores[this.currentLevelId]) {
@@ -671,15 +675,19 @@
       persistSave(this.save);
       this.updateHud();
 
-      if (this.currentLevelId === 1) {
+      if (this.currentLevelId < TOTAL_LEVELS) {
         const parts = [];
         if (this.deliveriesByType.REGOLITH) parts.push(`${this.deliveriesByType.REGOLITH} Regolith`);
         if (this.deliveriesByType.ILMENITE) parts.push(`${this.deliveriesByType.ILMENITE} Ilmenite`);
+        if (this.deliveriesByType.HELIUM3) parts.push(`${this.deliveriesByType.HELIUM3} He-3`);
+        const nextCfg = LEVELS[this.currentLevelId + 1];
         this.ui.showLevelComplete({
+          levelId: this.currentLevelId,
+          nextLevelName: nextCfg ? nextCfg.name : 'NEXT SECTOR',
           stars,
           extractedUnits: this.extractedUnits,
           quota: this.quota,
-          breakdown: parts.join(', ') || '150 Units',
+          breakdown: parts.join(', ') || `${this.quota} Units`,
           totalTrips: this.totalTrips,
           padsUsed: this.padsUsed,
           effMult,
@@ -688,6 +696,10 @@
         });
         this.showOverlay(GAME_STATES.LEVEL_COMPLETE);
       } else {
+        let campaignBest = 0;
+        for (let i = 1; i <= TOTAL_LEVELS; i++) {
+          campaignBest += this.save.bestScores[i] || 0;
+        }
         this.ui.showVictory({
           stars,
           extractedUnits: this.extractedUnits,
@@ -698,7 +710,7 @@
           effMult,
           collisions: this.collisions,
           finalScore,
-          campaignBest: this.save.bestScores[1] + this.save.bestScores[2]
+          campaignBest
         });
         this.showOverlay(GAME_STATES.VICTORY);
       }

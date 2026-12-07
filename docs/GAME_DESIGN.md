@@ -15,7 +15,7 @@
 - `src/renderer.js` — Lunar backdrop generator and 2D Canvas entity/VFX renderer.
 - `src/ui.js` — HUD, Fleet Dock, and screen overlay controller.
 - `src/simulation.js` — Rover AI state machine, avoidance steering, energy/dust, and blocker collisions.
-- `src/levels.js` — Sector 1 (Tranquillity Training Basin) & Sector 2 (Shackleton Patrol Sector) definitions.
+- `src/levels.js` — Sector 01 (Tranquillity Training Basin) through Sector 05 (Copernicus Core Extraction) definitions.
 - `src/audio.js` — Procedural Web Audio API synthesizer.
 - `src/storage.js` — `localStorage` progression & settings persistence.
 - `game.js` — Centralized game loop, state transitions, and input coordination.

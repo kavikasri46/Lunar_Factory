@@ -743,6 +743,12 @@ button:focus-visible {
   max-width: 780px;
 }
 
+.modal-levels {
+  max-width: 1080px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
 .modal-compact {
   max-width: 440px;
   text-align: center;
@@ -781,8 +787,8 @@ button:focus-visible {
 /* Level Select Grid */
 .level-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
 }
 
 .level-card {
@@ -828,6 +834,11 @@ button:focus-visible {
 .diff-med {
   background: rgba(249, 115, 22, 0.2);
   color: var(--hazard-amber);
+}
+
+.diff-hard {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
 }
 
 .level-card h3 {

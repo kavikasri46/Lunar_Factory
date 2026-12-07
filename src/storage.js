@@ -1,13 +1,18 @@
 (() => {
   'use strict';
 
-  const { STORAGE_KEY } = window.LF_CONFIG;
+  const { STORAGE_KEY, TOTAL_LEVELS } = window.LF_CONFIG;
+
+  const emptyLevelMap = () => {
+    const map = {};
+    for (let i = 1; i <= TOTAL_LEVELS; i++) map[i] = 0;
+    return map;
+  };
 
   const defaultSave = () => ({
-    level1Complete: false,
-    level2Unlocked: false,
-    bestScores: { 1: 0, 2: 0 },
-    stars: { 1: 0, 2: 0 },
+    unlockedLevel: 1,
+    bestScores: emptyLevelMap(),
+    stars: emptyLevelMap(),
     soundEnabled: true
   });
 
@@ -16,17 +21,22 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultSave();
       const parsed = JSON.parse(raw);
+
+      let unlocked = Number(parsed.unlockedLevel) || 1;
+      if (parsed.level2Unlocked && unlocked < 2) unlocked = 2;
+      unlocked = Math.max(1, Math.min(TOTAL_LEVELS, unlocked));
+
+      const bestScores = emptyLevelMap();
+      const stars = emptyLevelMap();
+      for (let i = 1; i <= TOTAL_LEVELS; i++) {
+        bestScores[i] = Number(parsed.bestScores && parsed.bestScores[i]) || 0;
+        stars[i] = Number(parsed.stars && parsed.stars[i]) || 0;
+      }
+
       return {
-        level1Complete: Boolean(parsed.level1Complete),
-        level2Unlocked: Boolean(parsed.level2Unlocked),
-        bestScores: {
-          1: Number(parsed.bestScores && parsed.bestScores[1]) || 0,
-          2: Number(parsed.bestScores && parsed.bestScores[2]) || 0
-        },
-        stars: {
-          1: Number(parsed.stars && parsed.stars[1]) || 0,
-          2: Number(parsed.stars && parsed.stars[2]) || 0
-        },
+        unlockedLevel: unlocked,
+        bestScores,
+        stars,
         soundEnabled: parsed.soundEnabled !== undefined ? Boolean(parsed.soundEnabled) : true
       };
     } catch {

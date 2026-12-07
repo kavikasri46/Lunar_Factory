@@ -3,6 +3,7 @@
 
   const WORLD_W = 1280;
   const WORLD_H = 720;
+  const TOTAL_LEVELS = 5;
   const STORAGE_KEY = 'lunar_factory_g0191_save_v1';
 
   const PALETTE = {
@@ -104,6 +105,7 @@
   window.LF_CONFIG = {
     WORLD_W,
     WORLD_H,
+    TOTAL_LEVELS,
     STORAGE_KEY,
     PALETTE,
     MINERAL_TYPES,

@@ -12,11 +12,11 @@
 - [ ] Guided directive banner updates from Step 1 (assign rover) to Step 2 (mine & recharge) and hides after first delivery.
 - [ ] Quota completes at `150 / 150 Units`, unlocking Sector 02 and saving stars/best score.
 
-## 3. Level 2 — Shackleton Patrol Sector
-- [ ] 3 Rovers, 4 mineral deposits (Regolith, Ilmenite, 2 Helium-3 vents), 2 Solar Pads, 2 moving Patrol Blockers, `90s` countdown timer.
+## 3. Sectors 02–05 — Escalation & Dust Storm Campaigns
+- [ ] Sector 02 (`250u`, `90s`, 3 rovers, 2 blockers), Sector 03 (`320u`, `95s`, 3 rovers, 3 blockers), Sector 04 (`400u`, `100s`, 4 rovers, 3 blockers, `1.5x` dust), and Sector 05 (`500u`, `105s`, 4 rovers, 4 blockers).
 - [ ] Patrol Blocker impacts trigger spark particles, drop unrefined cargo, deduct 18% battery, and stun the rover for `2.5s`.
-- [ ] Timer reaching `00:00` or all 3 rovers depleting battery simultaneously triggers `GAME_OVER` with instant `RETRY SECTOR`.
-- [ ] Reaching `250 / 250 Units` before timeout opens the Final Victory screen with time bonus, haul/charge counts, and efficiency multiplier.
+- [ ] Timer reaching `00:00` or all rovers depleting battery simultaneously triggers `GAME_OVER` with instant `RETRY SECTOR`.
+- [ ] Clearing Sectors 01–04 unlocks the next sector via `NEXT SECTOR`; clearing Sector 05 (`500 / 500 Units`) opens the Final Victory screen with combined 5-sector campaign score.
 
 ## 4. Controls & Audio
 - [ ] Mouse/Touch click-and-drag locks route to mineral veins, Solar Pads, or Hub.

@@ -2,8 +2,10 @@
   'use strict';
 
   const {
+    TOTAL_LEVELS,
     GAME_STATES,
     ROVER_STATES,
+    MINERAL_TYPES,
     clamp,
     formatTime,
     starsText
@@ -41,15 +43,9 @@
         overlayVictory: document.getElementById('overlay-victory'),
 
         menuSoundState: document.getElementById('menu-sound-state'),
-        menuBest1: document.getElementById('menu-best-1'),
-        menuBest2: document.getElementById('menu-best-2'),
-
-        cardL2: document.getElementById('card-level-2'),
-        btnPlayL2: document.getElementById('btn-play-l2'),
-        l1Stars: document.getElementById('l1-stars'),
-        l1Best: document.getElementById('l1-best'),
-        l2Stars: document.getElementById('l2-stars'),
-        l2Best: document.getElementById('l2-best'),
+        menuSectorsCleared: document.getElementById('menu-sectors-cleared'),
+        menuCampaignBest: document.getElementById('menu-campaign-best'),
+        levelGrid: document.getElementById('level-grid'),
 
         completeTitle: document.getElementById('complete-title'),
         completeStars: document.getElementById('complete-stars'),
@@ -59,6 +55,7 @@
         completeEfficiency: document.getElementById('complete-efficiency'),
         completeTimebonus: document.getElementById('complete-timebonus'),
         completeScore: document.getElementById('complete-score'),
+        btnCompleteNext: document.getElementById('btn-complete-next'),
 
         gameoverReason: document.getElementById('gameover-reason'),
         gameoverQuota: document.getElementById('gameover-quota'),
@@ -106,28 +103,60 @@
       if (targetState === GAME_STATES.VICTORY) this.dom.overlayVictory.classList.remove('hidden');
     }
 
-    syncMenuStats(save) {
-      this.dom.menuBest1.textContent = save.bestScores[1] > 0
-        ? `${save.bestScores[1].toLocaleString()} (${starsText(save.stars[1])})`
-        : '--';
-      this.dom.menuBest2.textContent = save.bestScores[2] > 0
-        ? `${save.bestScores[2].toLocaleString()} (${starsText(save.stars[2])})`
-        : save.level2Unlocked ? 'UNLOCKED' : 'LOCKED';
+    syncMenuStats(save, levels, onDeploy) {
+      let cleared = 0;
+      let totalBest = 0;
+      for (let i = 1; i <= TOTAL_LEVELS; i++) {
+        if ((save.stars[i] || 0) > 0) cleared++;
+        totalBest += save.bestScores[i] || 0;
+      }
+      this.dom.menuSectorsCleared.textContent = `${cleared} / ${TOTAL_LEVELS}`;
+      this.dom.menuCampaignBest.textContent = totalBest > 0 ? totalBest.toLocaleString() : '--';
 
-      this.dom.l1Stars.textContent = starsText(save.stars[1]);
-      this.dom.l1Best.textContent = save.bestScores[1] > 0 ? `Best: ${save.bestScores[1].toLocaleString()}` : 'Best: --';
+      if (!levels || !this.dom.levelGrid) return;
+      this.dom.levelGrid.innerHTML = '';
 
-      this.dom.l2Stars.textContent = starsText(save.stars[2]);
-      this.dom.l2Best.textContent = save.bestScores[2] > 0 ? `Best: ${save.bestScores[2].toLocaleString()}` : 'Best: --';
+      for (let i = 1; i <= TOTAL_LEVELS; i++) {
+        const lvl = levels[i];
+        const unlocked = i <= save.unlockedLevel;
+        const stars = save.stars[i] || 0;
+        const best = save.bestScores[i] || 0;
+        const timerTxt = lvl.timeLimit === null ? '&infin;' : `${lvl.timeLimit}s`;
+        const hazardTxt = lvl.blockers.length === 0 ? 'None' : `${lvl.blockers.length} Patrol Blockers`;
 
-      if (save.level2Unlocked) {
-        this.dom.cardL2.classList.remove('locked');
-        this.dom.btnPlayL2.disabled = false;
-        this.dom.btnPlayL2.textContent = 'DEPLOY';
-      } else {
-        this.dom.cardL2.classList.add('locked');
-        this.dom.btnPlayL2.disabled = true;
-        this.dom.btnPlayL2.textContent = 'LOCKED (CLEAR L1)';
+        const uniqueTypes = [...new Set(lvl.nodes.map((n) => MINERAL_TYPES[n.type].name))];
+        const dustNote = lvl.dustMultiplier > 1.2 ? ` &bull; Dust ${Math.round(lvl.dustMultiplier * 100)}%` : '';
+
+        const card = document.createElement('article');
+        card.className = `level-card${unlocked ? '' : ' locked'}`;
+        card.innerHTML = `
+          <div class="level-card-top">
+            <span class="level-num">SECTOR 0${lvl.id}</span>
+            <span class="level-diff ${lvl.diffClass}">${lvl.difficulty}</span>
+          </div>
+          <h3>${lvl.name}</h3>
+          <p>${lvl.description}</p>
+          <ul class="level-specs">
+            <li><strong>Fleet:</strong> ${lvl.roverSpawns.length} Mining Rovers</li>
+            <li><strong>Deposits:</strong> ${uniqueTypes.join(', ')}</li>
+            <li><strong>Hazards:</strong> ${hazardTxt} &bull; Timer: ${timerTxt}${dustNote}</li>
+            <li><strong>Quota:</strong> ${lvl.quota} Units</li>
+          </ul>
+          <div class="level-card-footer">
+            <div class="level-record">
+              <span class="stars-display">${starsText(stars)}</span>
+              <span class="best-score">${best > 0 ? `Best: ${best.toLocaleString()}` : 'Best: --'}</span>
+            </div>
+            <button class="btn-primary" ${unlocked ? '' : 'disabled'}>
+              ${unlocked ? 'DEPLOY' : `LOCKED (CLEAR S${i - 1})`}
+            </button>
+          </div>
+        `;
+
+        if (unlocked && onDeploy) {
+          card.querySelector('button').addEventListener('click', () => onDeploy(lvl.id));
+        }
+        this.dom.levelGrid.appendChild(card);
       }
     }
 
@@ -269,8 +298,9 @@
       }
     }
 
-    showLevelComplete({ stars, extractedUnits, quota, breakdown, totalTrips, padsUsed, effMult, timeBonus, finalScore }) {
-      this.dom.completeTitle.textContent = 'SECTOR 01 COMPLETE';
+    showLevelComplete({ levelId, nextLevelName, stars, extractedUnits, quota, breakdown, totalTrips, padsUsed, effMult, timeBonus, finalScore }) {
+      this.dom.completeTitle.textContent = `SECTOR 0${levelId} COMPLETE`;
+      this.dom.btnCompleteNext.textContent = `NEXT SECTOR: ${nextLevelName}`;
       this.dom.completeStars.textContent = starsText(stars);
       this.dom.completeUnits.textContent = `${extractedUnits} / ${quota} Units`;
       this.dom.completeBreakdown.textContent = breakdown;
