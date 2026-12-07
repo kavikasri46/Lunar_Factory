@@ -61,6 +61,8 @@
       this.score = 0;
       this.timeRemaining = null;
       this.collisions = 0;
+      this.totalTrips = 0;
+      this.padsUsed = 0;
       this.deliveriesByType = { REGOLITH: 0, ILMENITE: 0, HELIUM3: 0 };
       this.screenShake = 0;
 
@@ -258,6 +260,8 @@
       this.score = 0;
       this.timeRemaining = cfg.timeLimit;
       this.collisions = 0;
+      this.totalTrips = 0;
+      this.padsUsed = 0;
       this.deliveriesByType = { REGOLITH: 0, ILMENITE: 0, HELIUM3: 0 };
       this.screenShake = 0;
       this.dragState = null;

@@ -127,6 +127,7 @@
               r.battery = 100;
               r.dust = 0;
               r.targetPadId = null;
+              if (!g.attractMode) g.padsUsed++;
               if (r.cargo > 0) {
                 r.state = ROVER_STATES.RETURNING_TO_HUB;
               } else if (r.assignedNodeId) {
@@ -286,6 +287,7 @@
       if (!g.attractMode) {
         g.extractedUnits += units;
         g.score += pts;
+        g.totalTrips++;
         g.deliveriesByType[mType.key] = (g.deliveriesByType[mType.key] || 0) + units;
         g.sound.playDeliver(mType.key);
 
