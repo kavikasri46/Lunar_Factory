@@ -638,6 +638,11 @@ button {
   font-family: inherit;
 }
 
+button:focus-visible {
+  outline: 2px solid var(--cyan-he3);
+  outline-offset: 2px;
+}
+
 .btn-primary,
 .btn-secondary,
 .btn-ghost {
