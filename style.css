@@ -973,6 +973,15 @@ button:focus-visible {
   font-size: 16px;
 }
 
+@media (max-width: 1120px) {
+  .fleet-hotkeys {
+    display: none;
+  }
+  .fleet-card {
+    min-width: 190px;
+  }
+}
+
 @media (max-width: 900px) {
   .hud-top {
     height: auto;
@@ -984,7 +993,6 @@ button:focus-visible {
     height: auto;
     padding: 6px 10px;
   }
-  .fleet-hotkeys,
   .fleet-summary {
     display: none;
   }
@@ -994,5 +1002,16 @@ button:focus-visible {
   }
   .game-title {
     font-size: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .menu-panel,
+  .modal-card {
+    padding: 20px;
+  }
+  .fleet-card {
+    min-width: 165px;
+    padding: 5px 8px;
   }
 }
