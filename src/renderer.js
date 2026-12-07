@@ -521,6 +521,16 @@
       ctx.stroke();
       ctx.restore();
 
+      for (let i = 0; i < 4; i++) {
+        const ba = (i * Math.PI) / 2;
+        const bx = Math.cos(ba) * (hub.radius + 8);
+        const by = Math.sin(ba) * (hub.radius + 8);
+        ctx.fillStyle = `rgba(52, 211, 153, ${0.45 + 0.55 * pulse})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.font = '800 11px "JetBrains Mono", Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = PALETTE.aerospaceWhite;
