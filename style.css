@@ -354,6 +354,33 @@ body {
   color: var(--mint-telemetry);
 }
 
+.mineral-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--titanium-silver);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.leg-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.leg-reg { background: #cbd5e1; }
+.leg-ilm { background: var(--ilmenite-violet); }
+.leg-he3 { background: var(--cyan-he3); }
+
 .fleet-cards {
   flex: 1 1 auto;
   display: flex;
