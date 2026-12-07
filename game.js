@@ -251,6 +251,7 @@
 
   const { LunarRenderer } = window.LF_RENDERER;
   const { UIController } = window.LF_UI;
+  const { SimulationEngine } = window.LF_SIM;
 
   // =========================================================================
   // MAIN GAME CONTROLLER
@@ -262,6 +263,7 @@
       this.sound = new SoundEngine(this.save.soundEnabled);
       this.renderer = new LunarRenderer(this.canvas);
       this.ui = new UIController();
+      this.sim = new SimulationEngine(this);
 
       this.state = GAME_STATES.MENU;
       this.previousOverlayReturn = GAME_STATES.MENU;
@@ -769,7 +771,7 @@
           (this.state === GAME_STATES.HOW_TO_PLAY && this.previousOverlayReturn === GAME_STATES.MENU)));
 
       if (!shouldSimulate) {
-        this.updateParticles(dt);
+        this.sim.updateParticles(dt);
         return;
       }
 
@@ -810,10 +812,10 @@
         }
       }
 
-      this.updateBlockers(dt);
-      this.updateRovers(dt);
-      this.updateParticles(dt);
-      this.updatePopups(dt);
+      this.sim.updateBlockers(dt);
+      this.sim.updateRovers(dt);
+      this.sim.updateParticles(dt);
+      this.sim.updatePopups(dt);
 
       if (!this.attractMode) {
         this.checkWinLoss();
@@ -821,348 +823,7 @@
       }
     }
 
-    // Backdrop motes updated via this.renderer.updateBackdropMotes(dt)
-
-    updateBlockers(dt) {
-      for (const b of this.blockers) {
-        const segLen = dist(b.ax, b.ay, b.bx, b.by);
-        const step = (b.speed * dt) / Math.max(1, segLen);
-        b.progress += step * b.dir;
-        if (b.progress >= 1) {
-          b.progress = 1;
-          b.dir = -1;
-        } else if (b.progress <= 0) {
-          b.progress = 0;
-          b.dir = 1;
-        }
-        b.x = lerp(b.ax, b.bx, b.progress);
-        b.y = lerp(b.ay, b.by, b.progress);
-        b.spinAngle += dt * 4.5 * b.dir;
-      }
-    }
-
-    updateRovers(dt) {
-      for (const r of this.rovers) {
-        if (r.invulnTimer > 0) r.invulnTimer = Math.max(0, r.invulnTimer - dt);
-
-        // Stun recovery
-        if (r.state === ROVER_STATES.STUNNED) {
-          r.stunTimer -= dt;
-          r.x += r.vx * dt;
-          r.y += r.vy * dt;
-          r.vx *= Math.pow(0.05, dt);
-          r.vy *= Math.pow(0.05, dt);
-          r.x = clamp(r.x, 45, WORLD_W - 45);
-          r.y = clamp(r.y, 130, WORLD_H - 35);
-          if (r.stunTimer <= 0) {
-            if (r.battery <= 0) {
-              r.battery = 15;
-              this.sendRoverToNearestPad(r);
-            } else if (r.targetPadId) {
-              r.state = ROVER_STATES.CHARGING;
-            } else if (r.assignedNodeId) {
-              r.state = ROVER_STATES.MOVING_TO_NODE;
-            } else {
-              r.state = ROVER_STATES.IDLE;
-            }
-          }
-          continue;
-        }
-
-        // Low battery emergency stall handling
-        if (r.battery <= 0 && r.state !== ROVER_STATES.CHARGING) {
-          r.vx = 0;
-          r.vy = 0;
-          r.stallTimer += dt;
-          if (r.stallTimer >= 4.0) {
-            r.stallTimer = 0;
-            r.battery = 18;
-            this.sendRoverToNearestPad(r);
-            if (!this.attractMode) {
-              this.popups.push({
-                x: r.x,
-                y: r.y - 26,
-                text: 'EMERGENCY REBOOT',
-                color: PALETTE.solarGold,
-                life: 1.4,
-                maxLife: 1.4
-              });
-            }
-          }
-          continue;
-        } else {
-          r.stallTimer = 0;
-        }
-
-        const dustFactor = 1 - clamp((r.dust - 55) / 45, 0, 1) * 0.3;
-
-        // State machine
-        if (r.state === ROVER_STATES.IDLE) {
-          r.battery = Math.max(0, r.battery - 0.15 * dt);
-          r.vx *= 0.85;
-          r.vy *= 0.85;
-        } else if (r.state === ROVER_STATES.CHARGING) {
-          const pad = this.solarPads.find((p) => p.id === r.targetPadId) || this.solarPads[0];
-          if (!pad) {
-            r.state = ROVER_STATES.IDLE;
-            continue;
-          }
-          const d = dist(r.x, r.y, pad.x, pad.y);
-          if (d > 16) {
-            this.steerRoverToward(r, pad.x, pad.y, r.speed * dustFactor, dt);
-            r.battery = Math.max(0, r.battery - 2.6 * dt);
-          } else {
-            r.vx = 0;
-            r.vy = 0;
-            r.battery = Math.min(100, r.battery + 32 * dt);
-            r.dust = Math.max(0, r.dust - 46 * dt);
-            if (!this.attractMode) this.sound.playChargePulse();
-            if (Math.random() < 0.35) {
-              this.particles.push({
-                x: r.x + (Math.random() - 0.5) * 28,
-                y: r.y + (Math.random() - 0.5) * 28,
-                vx: (Math.random() - 0.5) * 20,
-                vy: -25 - Math.random() * 25,
-                r: 2 + Math.random() * 2,
-                color: PALETTE.solarGold,
-                life: 0.45,
-                maxLife: 0.45
-              });
-            }
-            if (r.battery >= 99.5 && r.dust <= 0.5) {
-              r.battery = 100;
-              r.dust = 0;
-              r.targetPadId = null;
-              if (r.cargo > 0) {
-                r.state = ROVER_STATES.RETURNING_TO_HUB;
-              } else if (r.assignedNodeId) {
-                r.state = ROVER_STATES.MOVING_TO_NODE;
-              } else {
-                r.state = ROVER_STATES.IDLE;
-              }
-            }
-          }
-        } else if (r.state === ROVER_STATES.MOVING_TO_NODE) {
-          const node = this.nodes.find((n) => n.id === r.assignedNodeId);
-          if (!node) {
-            r.state = ROVER_STATES.IDLE;
-            continue;
-          }
-          const d = dist(r.x, r.y, node.x, node.y);
-          if (d > node.radius + 14) {
-            this.steerRoverToward(r, node.x, node.y, r.speed * dustFactor, dt);
-            r.battery = Math.max(0, r.battery - 3.1 * dt);
-            r.dust = Math.min(100, r.dust + 2.3 * dt);
-          } else {
-            r.state = ROVER_STATES.MINING;
-            r.mineTimer = 0;
-            r.mineDuration = node.mineral.mineDuration;
-            r.cargoType = node.type;
-          }
-        } else if (r.state === ROVER_STATES.MINING) {
-          const node = this.nodes.find((n) => n.id === r.assignedNodeId);
-          if (!node) {
-            r.state = ROVER_STATES.IDLE;
-            continue;
-          }
-          node.activeMiners++;
-          r.angle = angleLerp(r.angle, Math.atan2(node.y - r.y, node.x - r.x), Math.min(1, dt * 8));
-          r.drillAngle += dt * 18;
-          r.mineTimer += dt * (0.72 + 0.28 * dustFactor);
-          r.battery = Math.max(0, r.battery - 4.0 * dt);
-          r.dust = Math.min(100, r.dust + 4.4 * dt);
-
-          const targetUnits = node.mineral.unitsPerLoad;
-          r.cargo = Math.min(targetUnits, (r.mineTimer / r.mineDuration) * targetUnits);
-          r.maxCargo = targetUnits;
-
-          if (!this.attractMode) this.sound.playDrillTick();
-          if (Math.random() < 0.55) {
-            const sparkAngle = r.angle + (Math.random() - 0.5) * 1.4;
-            const spd = 45 + Math.random() * 85;
-            this.particles.push({
-              x: r.x + Math.cos(r.angle) * 20,
-              y: r.y + Math.sin(r.angle) * 20,
-              vx: Math.cos(sparkAngle) * spd,
-              vy: Math.sin(sparkAngle) * spd,
-              r: 1.5 + Math.random() * 2,
-              color: Math.random() > 0.35 ? node.mineral.color : PALETTE.solarGold,
-              life: 0.32,
-              maxLife: 0.32
-            });
-          }
-
-          if (r.mineTimer >= r.mineDuration) {
-            r.cargo = targetUnits;
-            r.state = ROVER_STATES.RETURNING_TO_HUB;
-          }
-        } else if (r.state === ROVER_STATES.RETURNING_TO_HUB) {
-          const d = dist(r.x, r.y, this.hub.x, this.hub.y);
-          if (d > this.hub.radius + 14) {
-            this.steerRoverToward(r, this.hub.x, this.hub.y, r.speed * dustFactor * 0.94, dt);
-            r.battery = Math.max(0, r.battery - 3.2 * dt);
-            r.dust = Math.min(100, r.dust + 2.3 * dt);
-          } else {
-            this.deliverCargo(r);
-          }
-        }
-
-        // Attract mode auto-recharge so demo never stalls
-        if (this.attractMode && (r.battery < 28 || r.dust > 78) && r.state !== ROVER_STATES.CHARGING) {
-          this.sendRoverToNearestPad(r);
-        }
-      }
-
-      // Blocker collision detection (Level 2)
-      if (!this.attractMode && this.blockers.length > 0) {
-        for (const r of this.rovers) {
-          if (r.state === ROVER_STATES.STUNNED || r.invulnTimer > 0) continue;
-          for (const b of this.blockers) {
-            const d = dist(r.x, r.y, b.x, b.y);
-            if (d < r.radius + b.radius) {
-              this.handleBlockerHit(r, b);
-              break;
-            }
-          }
-        }
-      }
-    }
-
-    steerRoverToward(r, tx, ty, speed, dt) {
-      let dirX = tx - r.x;
-      let dirY = ty - r.y;
-      const d = Math.hypot(dirX, dirY);
-      if (d > 0.001) {
-        dirX /= d;
-        dirY /= d;
-      }
-
-      // Smooth rover-to-rover separation to prevent Hub/Node deadlocks
-      let sepX = 0;
-      let sepY = 0;
-      for (const other of this.rovers) {
-        if (other.id === r.id) continue;
-        const ox = r.x - other.x;
-        const oy = r.y - other.y;
-        const od = Math.hypot(ox, oy);
-        const minDist = r.radius * 2 + 12;
-        if (od > 0.01 && od < minDist) {
-          const strength = (minDist - od) / minDist;
-          sepX += (ox / od) * strength * 1.4;
-          sepY += (oy / od) * strength * 1.4;
-        }
-      }
-
-      const steerX = dirX + sepX;
-      const steerY = dirY + sepY;
-      const sLen = Math.hypot(steerX, steerY) || 1;
-      const nx = steerX / sLen;
-      const ny = steerY / sLen;
-
-      r.vx = nx * speed;
-      r.vy = ny * speed;
-      r.x = clamp(r.x + r.vx * dt, 38, WORLD_W - 38);
-      r.y = clamp(r.y + r.vy * dt, 128, WORLD_H - 34);
-
-      const targetAngle = Math.atan2(ny, nx);
-      r.angle = angleLerp(r.angle, targetAngle, Math.min(1, dt * 9));
-      r.wheelPhase += speed * dt * 0.25;
-
-      // Subtle wheel regolith dust trail
-      if (Math.random() < 0.22) {
-        this.particles.push({
-          x: r.x - Math.cos(r.angle) * 16 + (Math.random() - 0.5) * 8,
-          y: r.y - Math.sin(r.angle) * 16 + (Math.random() - 0.5) * 8,
-          vx: -Math.cos(r.angle) * 14,
-          vy: -Math.sin(r.angle) * 14,
-          r: 2 + Math.random() * 2,
-          color: '#64748b',
-          life: 0.35,
-          maxLife: 0.35
-        });
-      }
-    }
-
-    deliverCargo(r) {
-      const mType = MINERAL_TYPES[r.cargoType] || MINERAL_TYPES.REGOLITH;
-      const units = Math.round(r.cargo) || mType.unitsPerLoad;
-      const pts = units * mType.pointsPerUnit;
-
-      r.cargo = 0;
-      r.cargoType = null;
-
-      if (!this.attractMode) {
-        this.extractedUnits += units;
-        this.score += pts;
-        this.deliveriesByType[mType.key] = (this.deliveriesByType[mType.key] || 0) + units;
-        this.sound.playDeliver(mType.key);
-
-        if (this.tutorialStage === 1) {
-          this.tutorialStage = 2;
-          this.updateTutorialBanner();
-        }
-      }
-
-      this.spawnRing(this.hub.x, this.hub.y, PALETTE.mintTelemetry, 68);
-      this.popups.push({
-        x: this.hub.x + (Math.random() - 0.5) * 44,
-        y: this.hub.y - 48,
-        text: `+${units} ${mType.shortLabel}`,
-        subText: `+${pts} PTS`,
-        color: mType.key === 'HELIUM3' ? PALETTE.cyanHe3 : mType.key === 'ILMENITE' ? PALETTE.ilmeniteViolet : PALETTE.mintTelemetry,
-        life: 1.45,
-        maxLife: 1.45
-      });
-
-      if (r.assignedNodeId) {
-        r.state = ROVER_STATES.MOVING_TO_NODE;
-      } else {
-        r.state = ROVER_STATES.IDLE;
-      }
-    }
-
-    handleBlockerHit(r, b) {
-      this.collisions++;
-      this.screenShake = 8;
-      this.sound.playCollision();
-
-      const dropped = Math.round(r.cargo);
-      r.cargo = 0;
-      r.cargoType = null;
-      r.battery = Math.max(0, r.battery - 18);
-      r.state = ROVER_STATES.STUNNED;
-      r.stunTimer = 2.5;
-      r.invulnTimer = 3.5;
-
-      const angle = Math.atan2(r.y - b.y, r.x - b.x);
-      r.vx = Math.cos(angle) * 190;
-      r.vy = Math.sin(angle) * 190;
-
-      for (let i = 0; i < 24; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = 50 + Math.random() * 140;
-        this.particles.push({
-          x: r.x,
-          y: r.y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp,
-          r: 2 + Math.random() * 2.5,
-          color: Math.random() > 0.4 ? PALETTE.hazardAmber : PALETTE.criticalRed,
-          life: 0.45 + Math.random() * 0.25,
-          maxLife: 0.7
-        });
-      }
-
-      this.spawnRing(r.x, r.y, PALETTE.criticalRed, 52);
-      this.popups.push({
-        x: r.x,
-        y: r.y - 26,
-        text: dropped > 0 ? `STUNNED! -${dropped} CARGO` : 'IMPACT STUN!',
-        color: PALETTE.criticalRed,
-        life: 1.4,
-        maxLife: 1.4
-      });
-    }
+    // Physics, steering, extraction, and collision methods live in src/simulation.js
 
     checkWinLoss() {
       if (this.extractedUnits >= this.quota) {
@@ -1274,33 +935,6 @@
         life: 0.42,
         maxLife: 0.42
       });
-    }
-
-    updateParticles(dt) {
-      for (let i = this.particles.length - 1; i >= 0; i--) {
-        const p = this.particles[i];
-        p.life -= dt;
-        if (p.life <= 0) {
-          this.particles.splice(i, 1);
-          continue;
-        }
-        if (p.kind === 'RING') {
-          const t = 1 - p.life / p.maxLife;
-          p.r = lerp(10, p.maxRadius, t);
-        } else {
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-        }
-      }
-    }
-
-    updatePopups(dt) {
-      for (let i = this.popups.length - 1; i >= 0; i--) {
-        const pop = this.popups[i];
-        pop.life -= dt;
-        pop.y -= 24 * dt;
-        if (pop.life <= 0) this.popups.splice(i, 1);
-      }
     }
 
     // =========================================================================
