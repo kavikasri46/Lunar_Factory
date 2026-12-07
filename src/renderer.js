@@ -559,6 +559,20 @@
         ctx.save();
         ctx.rotate(r.angle);
 
+        if (r.battery > 0 && r.state !== ROVER_STATES.STUNNED) {
+          const beamGrad = ctx.createLinearGradient(14, 0, 52, 0);
+          beamGrad.addColorStop(0, 'rgba(238, 242, 247, 0.22)');
+          beamGrad.addColorStop(1, 'rgba(238, 242, 247, 0)');
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(14, -5);
+          ctx.lineTo(52, -16);
+          ctx.lineTo(52, 16);
+          ctx.lineTo(14, 5);
+          ctx.closePath();
+          ctx.fill();
+        }
+
         ctx.fillStyle = '#11151d';
         ctx.strokeStyle = '#525b6e';
         ctx.lineWidth = 1.2;
@@ -578,6 +592,13 @@
         ctx.roundRect(-14, -11, 27, 22, 5);
         ctx.fill();
         ctx.stroke();
+
+        if (r.dust > 15) {
+          ctx.fillStyle = `rgba(100, 116, 139, ${clamp(r.dust / 180, 0, 0.52).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.roundRect(-14, -11, 27, 22, 5);
+          ctx.fill();
+        }
 
         ctx.fillStyle = PALETTE.craterCharcoal;
         ctx.fillRect(-10, -7, 13, 14);
