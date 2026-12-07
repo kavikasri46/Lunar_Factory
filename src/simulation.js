@@ -205,6 +205,10 @@
         if (g.attractMode && (r.battery < 28 || r.dust > 78) && r.state !== ROVER_STATES.CHARGING) {
           g.sendRoverToNearestPad(r);
         }
+
+        if (!g.attractMode && r.battery > 0 && r.battery < 20 && r.state !== ROVER_STATES.CHARGING) {
+          g.sound.playLowBatteryWarning();
+        }
       }
 
       if (!g.attractMode && g.blockers.length > 0) {

@@ -7,6 +7,7 @@
       this.ctx = null;
       this.lastDrillSound = 0;
       this.lastChargeSound = 0;
+      this.lastLowBatSound = 0;
     }
 
     ensureContext() {
@@ -99,6 +100,13 @@
       notes.forEach((n, idx) => {
         this.playTone(n, 0.24, 'triangle', 0.08, null, idx * 0.09);
       });
+    }
+
+    playLowBatteryWarning() {
+      const nowMs = performance.now();
+      if (nowMs - this.lastLowBatSound < 4500) return;
+      this.lastLowBatSound = nowMs;
+      this.playTone(392, 0.09, 'triangle', 0.04, 294);
     }
 
     playGameOver() {
