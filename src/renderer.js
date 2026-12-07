@@ -194,6 +194,15 @@
         ctx.stroke();
       }
 
+      // Subtle sector telemetry markers along upper crater rim
+      ctx.font = '600 9px "JetBrains Mono", Consolas, monospace';
+      ctx.fillStyle = 'rgba(154, 165, 180, 0.32)';
+      ctx.textAlign = 'center';
+      const labels = ['A1', 'B2', 'C3', 'D4', 'E5', 'F6', 'G7'];
+      for (let i = 0; i < labels.length; i++) {
+        ctx.fillText(labels[i], 160 + i * 160, 129);
+      }
+
       for (const c of this.backdrop.craters) {
         ctx.save();
         ctx.beginPath();
