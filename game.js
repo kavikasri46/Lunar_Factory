@@ -668,6 +668,8 @@
           extractedUnits: this.extractedUnits,
           quota: this.quota,
           breakdown: parts.join(', ') || '150 Units',
+          totalTrips: this.totalTrips,
+          padsUsed: this.padsUsed,
           effMult,
           timeBonus,
           finalScore
@@ -679,6 +681,8 @@
           extractedUnits: this.extractedUnits,
           quota: this.quota,
           timeRemaining: this.timeRemaining,
+          totalTrips: this.totalTrips,
+          padsUsed: this.padsUsed,
           effMult,
           collisions: this.collisions,
           finalScore,

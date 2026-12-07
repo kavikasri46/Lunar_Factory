@@ -55,6 +55,7 @@
         completeStars: document.getElementById('complete-stars'),
         completeUnits: document.getElementById('complete-units'),
         completeBreakdown: document.getElementById('complete-breakdown'),
+        completeTrips: document.getElementById('complete-trips'),
         completeEfficiency: document.getElementById('complete-efficiency'),
         completeTimebonus: document.getElementById('complete-timebonus'),
         completeScore: document.getElementById('complete-score'),
@@ -67,6 +68,7 @@
         victoryUnits: document.getElementById('victory-units'),
         victoryTime: document.getElementById('victory-time'),
         victoryEfficiency: document.getElementById('victory-efficiency'),
+        victoryTrips: document.getElementById('victory-trips'),
         victoryScore: document.getElementById('victory-score'),
         victoryCampaign: document.getElementById('victory-campaign')
       };
@@ -267,21 +269,23 @@
       }
     }
 
-    showLevelComplete({ stars, extractedUnits, quota, breakdown, effMult, timeBonus, finalScore }) {
+    showLevelComplete({ stars, extractedUnits, quota, breakdown, totalTrips, padsUsed, effMult, timeBonus, finalScore }) {
       this.dom.completeTitle.textContent = 'SECTOR 01 COMPLETE';
       this.dom.completeStars.textContent = starsText(stars);
       this.dom.completeUnits.textContent = `${extractedUnits} / ${quota} Units`;
       this.dom.completeBreakdown.textContent = breakdown;
+      this.dom.completeTrips.textContent = `${totalTrips} hauls / ${padsUsed} charges`;
       this.dom.completeEfficiency.textContent = `${effMult.toFixed(2)}x`;
       this.dom.completeTimebonus.textContent = `+${timeBonus} pts`;
       this.dom.completeScore.textContent = finalScore.toLocaleString();
     }
 
-    showVictory({ stars, extractedUnits, quota, timeRemaining, effMult, collisions, finalScore, campaignBest }) {
+    showVictory({ stars, extractedUnits, quota, timeRemaining, totalTrips, padsUsed, effMult, collisions, finalScore, campaignBest }) {
       this.dom.victoryStars.textContent = starsText(stars);
       this.dom.victoryUnits.textContent = `${extractedUnits} / ${quota} Units`;
       this.dom.victoryTime.textContent = formatTime(timeRemaining);
       this.dom.victoryEfficiency.textContent = `${effMult.toFixed(2)}x (${collisions} hits)`;
+      this.dom.victoryTrips.textContent = `${totalTrips} hauls / ${padsUsed} charges`;
       this.dom.victoryScore.textContent = finalScore.toLocaleString();
       this.dom.victoryCampaign.textContent = campaignBest.toLocaleString();
     }
