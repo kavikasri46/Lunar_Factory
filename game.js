@@ -492,6 +492,8 @@
           rover.state = ROVER_STATES.RETURNING_TO_HUB;
           this.sound.playAssign();
           this.spawnRing(this.hub.x, this.hub.y, PALETTE.mintTelemetry, 54);
+        } else {
+          this.sound.playError();
         }
       }
     }
@@ -505,6 +507,8 @@
         if (rover.cargo > 0) {
           rover.state = ROVER_STATES.RETURNING_TO_HUB;
           this.sound.playAssign();
+        } else {
+          this.sound.playError();
         }
       }
     }

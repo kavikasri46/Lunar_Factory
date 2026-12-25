@@ -109,6 +109,10 @@
       this.playTone(392, 0.09, 'triangle', 0.04, 294);
     }
 
+    playError() {
+      this.playTone(210, 0.09, 'square', 0.04, 140);
+    }
+
     playGameOver() {
       this.playTone(330, 0.22, 'sawtooth', 0.07, 220, 0);
       this.playTone(220, 0.35, 'sawtooth', 0.07, 98, 0.18);
