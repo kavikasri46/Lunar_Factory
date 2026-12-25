@@ -752,6 +752,19 @@
         ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
         ctx.fill();
 
+        // Forward sweep heading chevron
+        const moveAng = Math.atan2((b.by - b.ay) * b.dir, (b.bx - b.ax) * b.dir);
+        ctx.save();
+        ctx.rotate(moveAng);
+        ctx.strokeStyle = 'rgba(254, 202, 202, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(b.radius + 7, -5);
+        ctx.lineTo(b.radius + 13, 0);
+        ctx.lineTo(b.radius + 7, 5);
+        ctx.stroke();
+        ctx.restore();
+
         ctx.restore();
       }
     }
