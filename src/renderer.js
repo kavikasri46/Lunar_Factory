@@ -342,6 +342,8 @@
         const gridR = pad.radius * 0.68;
         ctx.fillStyle = '#78350f';
         ctx.fillRect(-gridR, -gridR * 0.72, gridR * 2, gridR * 1.44);
+        ctx.fillStyle = `rgba(251, 191, 36, ${0.12 + 0.16 * pulse})`;
+        ctx.fillRect(-gridR, -gridR * 0.72, gridR * 2, gridR * 1.44);
         ctx.strokeStyle = PALETTE.solarGold;
         ctx.lineWidth = 1.5;
         ctx.strokeRect(-gridR, -gridR * 0.72, gridR * 2, gridR * 1.44);
