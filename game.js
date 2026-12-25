@@ -779,6 +779,7 @@
         quota: this.quota,
         timeRemaining: this.timeRemaining,
         score: this.score,
+        collisions: this.collisions,
         rovers: this.rovers,
         nodes: this.nodes
       });

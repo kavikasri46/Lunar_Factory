@@ -27,6 +27,7 @@
         hudQuotaText: document.getElementById('hud-quota-text'),
         hudQuotaFill: document.getElementById('hud-quota-fill'),
         hudTimer: document.getElementById('hud-timer'),
+        hudHits: document.getElementById('hud-hits'),
         hudScore: document.getElementById('hud-score'),
         hudSoundBtn: document.getElementById('btn-hud-sound'),
         hudSoundIcon: document.getElementById('hud-sound-icon'),
@@ -238,7 +239,7 @@
       }
     }
 
-    updateHud({ levelCfg, extractedUnits, quota, timeRemaining, score, rovers, nodes }) {
+    updateHud({ levelCfg, extractedUnits, quota, timeRemaining, score, collisions, rovers, nodes }) {
       this.dom.hudLevelLabel.textContent = levelCfg.hudLabel;
       this.dom.hudSectorName.textContent = levelCfg.name;
       if (this.dom.hudHazardPill) {
@@ -267,6 +268,11 @@
         if (timeRemaining <= 12) cls += ' timer-crit';
         else if (timeRemaining <= 25) cls += ' timer-warn';
         this.dom.hudTimer.className = cls;
+      }
+
+      if (this.dom.hudHits) {
+        this.dom.hudHits.textContent = String(collisions || 0);
+        this.dom.hudHits.style.color = collisions > 0 ? 'var(--hazard-amber)' : 'var(--mint-telemetry)';
       }
 
       this.dom.hudScore.textContent = String(score).padStart(4, '0');
