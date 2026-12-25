@@ -101,6 +101,7 @@
       this.drawRovers(ctx, stateView);
       this.drawBlockers(ctx, stateView.blockers, stateView.elapsed);
       this.drawDragPreview(ctx, stateView);
+      this.drawHoverHint(ctx, stateView);
       this.drawParticles(ctx, stateView.particles);
       this.drawPopups(ctx, stateView.popups);
 
@@ -804,6 +805,41 @@
       ctx.beginPath();
       ctx.arc(endX, endY, t ? 9 : 5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    drawHoverHint(ctx, stateView) {
+      const { attractMode, hoverTarget, selectedRoverId, dragState } = stateView;
+      if (attractMode || !hoverTarget || selectedRoverId === null) return;
+      const roverId = dragState ? dragState.roverId : selectedRoverId;
+      const ent = hoverTarget.entity;
+      let actionLabel = `UNLOAD R${roverId} -> HUB`;
+      let borderCol = PALETTE.mintTelemetry;
+      if (hoverTarget.kind === 'NODE') {
+        actionLabel = `MINE R${roverId} -> ${ent.mineral.name.toUpperCase()}`;
+        borderCol = ent.mineral.color;
+      } else if (hoverTarget.kind === 'PAD') {
+        actionLabel = `CHARGE R${roverId} -> ${ent.label}`;
+        borderCol = PALETTE.solarGold;
+      }
+
+      ctx.save();
+      ctx.font = '700 10.5px "JetBrains Mono", Consolas, monospace';
+      const w = ctx.measureText(actionLabel).width + 18;
+      const tx = clamp(ent.x, w / 2 + 12, WORLD_W - w / 2 - 12);
+      const ty = Math.max(138, ent.y - (ent.radius || 40) - 24);
+      ctx.fillStyle = 'rgba(9, 11, 16, 0.9)';
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(tx - w / 2, ty - 11, w, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.aerospaceWhite;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(actionLabel, tx, ty);
       ctx.restore();
     }
 
