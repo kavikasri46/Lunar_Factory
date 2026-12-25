@@ -4,7 +4,7 @@
 - [ ] Title `LUNAR FACTORY` and badge `G0191 | SPACE SIMULATION` display cleanly.
 - [ ] Background canvas runs autonomous attract-mode rover simulation smoothly.
 - [ ] `HOW TO PLAY` opens 3-step visual briefing and closes cleanly (`Close` button or `Esc`).
-- [ ] `LEVEL SELECT` displays Sector 01 (Training) and Sector 02 (Escalation, locked until Sector 01 clear).
+- [ ] `LEVEL SELECT` displays Sectors 01–05 dynamically with unlock status, star ratings, best scores, and two-click `RESET SAVE`.
 - [ ] `AUDIO: ON/OFF` persists across page reloads via `localStorage`.
 
 ## 2. Level 1 — Tranquillity Training Basin
@@ -20,6 +20,6 @@
 
 ## 4. Controls & Audio
 - [ ] Mouse/Touch click-and-drag locks route to mineral veins, Solar Pads, or Hub.
-- [ ] Click-to-assign works with mouse and keyboard (`1`–`3`, `C` to nearest pad).
+- [ ] Click-to-assign works with mouse and keyboard (`1`–`4`, `Tab`/`Shift+Tab` to cycle, `C` to nearest pad, `H` to recall cargo to Hub).
 - [ ] `Space` / `Esc` pauses and resumes cleanly without duplicate `requestAnimationFrame` loops.
 - [ ] `R` restarts the active sector cleanly without timer drift.
