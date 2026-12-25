@@ -680,10 +680,19 @@
           ctx.arc(0, 0, r.radius + 4 + arcPhase * 16, 0, Math.PI * 2);
           ctx.stroke();
         }
+        if (!attractMode && (r.battery < 22 || r.dust > 75) && r.state !== ROVER_STATES.CHARGING) {
+          const warnAlpha = 0.25 + 0.45 * Math.abs(Math.sin(elapsed * 5));
+          ctx.strokeStyle = `rgba(249, 115, 22, ${warnAlpha})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, r.radius + 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.font = '700 10px "JetBrains Mono", Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = isSelected ? PALETTE.routeLaser : PALETTE.aerospaceWhite;
-        ctx.fillText(`R${r.id}`, 0, -r.radius - 12);
+        const cargoSuffix = r.cargo >= 1 && r.state === ROVER_STATES.RETURNING_TO_HUB ? ` (${Math.round(r.cargo)}u)` : '';
+        ctx.fillText(`R${r.id}${cargoSuffix}`, 0, -r.radius - 12);
 
         const barW = 30;
         const barH = 4;
