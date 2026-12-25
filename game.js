@@ -592,6 +592,7 @@
       }
       for (const p of this.solarPads) {
         p.pulse += dt * 2.5;
+        p.activeChargers = 0;
       }
 
       // Countdown timer (Level 2)

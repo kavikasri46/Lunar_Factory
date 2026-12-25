@@ -90,11 +90,13 @@
         }
 
         const dustFactor = 1 - clamp((r.dust - 55) / 45, 0, 1) * 0.3;
+        r.efficiency = Math.round(dustFactor * 100);
 
         if (r.state === ROVER_STATES.IDLE) {
           r.battery = Math.max(0, r.battery - 0.15 * dt);
-          r.vx *= 0.85;
-          r.vy *= 0.85;
+          const damp = Math.pow(0.05, dt);
+          r.vx *= damp;
+          r.vy *= damp;
         } else if (r.state === ROVER_STATES.CHARGING) {
           const pad = g.solarPads.find((p) => p.id === r.targetPadId) || g.solarPads[0];
           if (!pad) {
@@ -106,6 +108,7 @@
             this.steerRoverToward(r, pad.x, pad.y, r.speed * dustFactor, dt);
             r.battery = Math.max(0, r.battery - 2.6 * dt);
           } else {
+            pad.activeChargers = (pad.activeChargers || 0) + 1;
             r.vx = 0;
             r.vy = 0;
             r.battery = Math.min(100, r.battery + 32 * dt);

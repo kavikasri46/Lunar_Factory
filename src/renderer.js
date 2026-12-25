@@ -327,8 +327,8 @@
         ctx.ellipse(6, 7, pad.radius + 4, pad.radius * 0.82, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = isHovered ? '#fde68a' : `rgba(245, 158, 11, ${0.4 + 0.35 * pulse})`;
-        ctx.lineWidth = isHovered ? 3 : 2;
+        ctx.strokeStyle = isHovered ? '#fde68a' : pad.activeChargers > 0 ? '#fef08a' : `rgba(245, 158, 11, ${0.4 + 0.35 * pulse})`;
+        ctx.lineWidth = isHovered || pad.activeChargers > 0 ? 3 : 2;
         ctx.beginPath();
         ctx.arc(0, 0, pad.radius + 5, 0, Math.PI * 2);
         ctx.stroke();
