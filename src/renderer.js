@@ -172,6 +172,14 @@
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, 114, WORLD_W, WORLD_H - 114);
 
+      // Subtle directional sunlight gradient across crater floor
+      const sunGrad = ctx.createRadialGradient(220, 160, 40, 640, 440, 820);
+      sunGrad.addColorStop(0, 'rgba(238, 242, 247, 0.055)');
+      sunGrad.addColorStop(0.65, 'rgba(238, 242, 247, 0)');
+      sunGrad.addColorStop(1, 'rgba(9, 11, 16, 0.38)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 114, WORLD_W, WORLD_H - 114);
+
       ctx.strokeStyle = 'rgba(238, 242, 247, 0.14)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -438,6 +446,14 @@
         ctx.fillStyle = m.color;
         ctx.font = '700 9.5px "JetBrains Mono", Consolas, monospace';
         ctx.fillText(`+${m.unitsPerLoad}u \u2022 ${m.pointsPerUnit}pts/u`, 0, node.radius + 32);
+
+        if (node.activeMiners > 0) {
+          ctx.strokeStyle = m.color;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, node.radius + 11 + pulse * 4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         ctx.restore();
       }
