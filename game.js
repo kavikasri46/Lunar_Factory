@@ -22,7 +22,7 @@
   } = window.LF_CONFIG;
 
   const { LEVELS } = window.LF_LEVELS;
-  const { loadSave, persistSave } = window.LF_STORAGE;
+  const { loadSave, persistSave, resetSave } = window.LF_STORAGE;
   const { SoundEngine } = window.LF_AUDIO;
   const { LunarRenderer } = window.LF_RENDERER;
   const { UIController } = window.LF_UI;
@@ -115,6 +115,28 @@
       });
 
       // Level Select
+      const resetBtn = document.getElementById('btn-reset-save');
+      let resetConfirmTimer = null;
+      resetBtn.addEventListener('click', () => {
+        if (resetBtn.dataset.armed !== '1') {
+          resetBtn.dataset.armed = '1';
+          resetBtn.textContent = 'CONFIRM RESET?';
+          this.sound.playClick();
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(() => {
+            resetBtn.dataset.armed = '0';
+            resetBtn.textContent = 'RESET SAVE';
+          }, 3000);
+          return;
+        }
+        clearTimeout(resetConfirmTimer);
+        resetBtn.dataset.armed = '0';
+        resetBtn.textContent = 'RESET SAVE';
+        this.save = resetSave(this.save.soundEnabled);
+        this.syncMenuStats();
+        this.sound.playAssign();
+      });
+
       document.getElementById('btn-levels-back').addEventListener('click', () => {
         this.sound.playClick();
         this.showOverlay(GAME_STATES.MENU);

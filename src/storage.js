@@ -52,5 +52,12 @@
     }
   }
 
-  window.LF_STORAGE = { loadSave, persistSave };
+  function resetSave(soundEnabled = true) {
+    const fresh = defaultSave();
+    fresh.soundEnabled = Boolean(soundEnabled);
+    persistSave(fresh);
+    return fresh;
+  }
+
+  window.LF_STORAGE = { loadSave, persistSave, resetSave };
 })();
