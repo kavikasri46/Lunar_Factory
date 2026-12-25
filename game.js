@@ -466,6 +466,16 @@
 
       if (this.state !== GAME_STATES.PLAYING) return;
 
+      if (e.code === 'Tab' && this.rovers.length > 0) {
+        e.preventDefault();
+        const curIdx = this.rovers.findIndex((r) => r.id === this.selectedRoverId);
+        const nextIdx = (curIdx + (e.shiftKey ? -1 + this.rovers.length : 1)) % this.rovers.length;
+        this.selectedRoverId = this.rovers[nextIdx].id;
+        this.sound.playSelect();
+        this.syncFleetCardSelection();
+        return;
+      }
+
       if (e.key >= '1' && e.key <= '4') {
         const idx = Number(e.key) - 1;
         if (this.rovers[idx]) {
@@ -476,6 +486,13 @@
       } else if (e.key === 'c' || e.key === 'C') {
         const rover = this.rovers.find((r) => r.id === this.selectedRoverId);
         if (rover) this.sendRoverToNearestPad(rover);
+      } else if (e.key === 'h' || e.key === 'H') {
+        const rover = this.rovers.find((r) => r.id === this.selectedRoverId);
+        if (rover && rover.cargo > 0 && rover.state !== ROVER_STATES.STUNNED) {
+          rover.state = ROVER_STATES.RETURNING_TO_HUB;
+          this.sound.playAssign();
+          this.spawnRing(this.hub.x, this.hub.y, PALETTE.mintTelemetry, 54);
+        }
       }
     }
 
