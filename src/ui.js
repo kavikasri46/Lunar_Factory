@@ -23,6 +23,7 @@
         hudBottom: document.getElementById('hud-bottom'),
         hudLevelLabel: document.getElementById('hud-level-label'),
         hudSectorName: document.getElementById('hud-sector-name'),
+        hudHazardPill: document.getElementById('hud-hazard-pill'),
         hudQuotaText: document.getElementById('hud-quota-text'),
         hudQuotaFill: document.getElementById('hud-quota-fill'),
         hudTimer: document.getElementById('hud-timer'),
@@ -240,6 +241,17 @@
     updateHud({ levelCfg, extractedUnits, quota, timeRemaining, score, rovers, nodes }) {
       this.dom.hudLevelLabel.textContent = levelCfg.hudLabel;
       this.dom.hudSectorName.textContent = levelCfg.name;
+      if (this.dom.hudHazardPill) {
+        if (levelCfg.dustMultiplier > 1.2) {
+          this.dom.hudHazardPill.textContent = `DUST ${levelCfg.dustMultiplier}x`;
+          this.dom.hudHazardPill.classList.remove('hidden');
+        } else if (levelCfg.blockers.length > 0) {
+          this.dom.hudHazardPill.textContent = `${levelCfg.blockers.length} PATROLS`;
+          this.dom.hudHazardPill.classList.remove('hidden');
+        } else {
+          this.dom.hudHazardPill.classList.add('hidden');
+        }
+      }
 
       const pct = clamp((extractedUnits / quota) * 100, 0, 100);
       this.dom.hudQuotaText.textContent = `${extractedUnits} / ${quota} UNITS`;

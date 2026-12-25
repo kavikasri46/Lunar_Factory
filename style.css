@@ -116,6 +116,19 @@ body {
   border-color: rgba(239, 68, 68, 0.5);
 }
 
+.badge-hazard {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--hazard-amber);
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  white-space: nowrap;
+}
+
 .sector-info {
   display: flex;
   flex-direction: column;
